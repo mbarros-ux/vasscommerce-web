@@ -2,239 +2,154 @@
 
 Painel front-end para gerenciar o catálogo de produtos da VassCommerce. Construído com React e Vite, consome uma API REST em Spring Boot.
 
-Este projeto foi desenvolvido como entrega da atividade guiada da disciplina Laboratório de Programação FullStack, Universidade de Vassouras, sob orientação do Prof. Me. Tássio Auad.
+Este projeto foi desenvolvido como entrega da disciplina Laboratório de Programação FullStack, Universidade de Vassouras.
 
 ## O que o projeto faz
 
-O VassCommerce Web é uma interface que permite visualizar, criar, editar e excluir produtos de um catálogo. Ele não armazena dados: toda a informação fica em uma API separada (o arquivo `vasscommerce-api.jar`, fornecido pelo professor). O front-end apenas consome essa API.
+O VassCommerce Web é uma interface que permite visualizar, criar, editar e excluir produtos e categorias de um catálogo. Ele não armazena dados: toda a informação fica em uma API separada (o arquivo `vasscommerce-api.jar`, fornecido pelo professor). O front-end apenas consome essa API.
 
 Funcionalidades principais:
 
 - **Vitrine de produtos**: lista os produtos em cartões, mostrando preço, categoria, estoque e botões de ação.
-- **Filtros**: filtrar por categoria (faz nova requisição à API) e buscar por nome (filtra localmente, sem requisição).
-- **Cadastro de produto**: formulário para criar um novo produto, com validação que mostra os erros devolvidos pela API embaixo de cada campo.
-- **Edição de produto**: o mesmo formulário serve para editar, vindo já preenchido com os dados do produto.
-- **Exclusão de produto**: remove um produto após confirmação, sem recarregar a lista.
+- **Filtros**: filtrar por categoria (faz nova requisição à API) e buscar por nome (filtra no servidor com debounce de 400ms).
+- **Cadastro e edição**: formulário único para criar e editar produtos, com validação que mostra os erros da API embaixo de cada campo.
+- **Exclusão**: remove um produto ou categoria após confirmação, sem recarregar a lista.
+- **Tela de categorias**: CRUD completo de categorias com tratamento do erro 409 (categoria com produtos vinculados).
 - **Tratamento de erros**: erros de validação (400) aparecem sob cada campo; erros de regra de negócio (422) aparecem no topo; API fora do ar mostra mensagem clara.
+- **Skeleton loading**: cartões cinzas pulsando enquanto os dados carregam.
+- **Navegação por rotas**: React Router com URLs reais (`/`, `/produtos/novo`, `/produtos/:id/editar`, `/categorias`).
 
 ## Tecnologias utilizadas
 
 - **React 19**: biblioteca para construir a interface com componentes reutilizáveis.
-- **Vite 8**: ferramenta de build e servidor de desenvolvimento (rápido, com hot reload).
-- **JavaScript (ESNext)**: linguagem do projeto (sem TypeScript).
-- **fetch + AbortController**: para fazer requisições HTTP e cancelar requisições obsoletas.
-- **CSS Modules**: para isolar o estilo de cada componente.
-- **Oxlint**: análise estática de código (`npm run lint`).
+- **Vite 8**: ferramenta de build e servidor de desenvolvimento.
+- **JavaScript (ESNext)**: linguagem do projeto.
+- **Axios**: cliente HTTP para requisições.
+- **React Router DOM**: navegação entre telas.
+- **CSS Modules**: isolamento do estilo de cada componente.
+- **Oxlint**: análise estática de código.
 
-A API consumida é feita em **Spring Boot 4** com **JPA** e banco **H2 em memória**, rodando na porta 8080.
+A API consumida é feita em **Spring Boot 4.1.2** com **JPA** e banco **H2 em memória**, rodando na porta 8080.
 
 ## Estrutura do projeto
 
-O projeto segue o padrão **feature-first**: o código é organizado por funcionalidade de negócio (catálogo) e por reuso compartilhado (shared), não por tipo de arquivo.
+O projeto segue o padrão **feature-first**: o código é organizado por funcionalidade de negócio e por reuso compartilhado (`shared`).
 
 ```
 vasscommerce-web/
-├── public/                     # Assets estáticos (favicon)
+├── public/
 ├── src/
 │   ├── features/
-│   │   └── catalogo/           # Tudo sobre produtos e categorias
-│   │       ├── index.js        # Barril: expõe as páginas ao App
-│   │       ├── components/     # Peças de UI da feature
-│   │       │   ├── index.js            # Barril dos componentes
-│   │       │   ├── FiltroProdutos.jsx  # Select de categoria + busca
-│   │       │   ├── ListaProdutos.jsx   # Lista com .map e key estável
-│   │       │   ├── ProdutoCard.jsx     # Cartão de um produto
-│   │       │   ├── ProdutoCard.module.css  # Estilo isolado do cartão
-│   │       │   └── ProdutoForm.jsx     # Formulário (criar e editar)
-│   │       ├── hooks/          # Estado + efeitos reaproveitáveis
-│   │       │   ├── useProdutos.js      # Lista produtos + filtro categoria
-│   │       │   ├── useProduto.js       # Busca um produto por id
-│   │       │   └── useCategorias.js    # Lista categorias
-│   │       ├── pages/          # Telas (orquestram hooks e componentes)
-│   │       │   ├── CatalogoPage.jsx    # Vitrine + filtros + exclusão
-│   │       │   └── ProdutoFormPage.jsx # Decide POST vs PUT
-│   │       ├── services/       # Nome para cada endpoint da API
-│   │       │   ├── categoriasService.js
-│   │       │   └── produtosService.js
-│   │       └── utils/
-│   │           └── produtoFormulario.js # Conversão formulário <-> DTO
-│   ├── shared/                 # O que qualquer feature pode reusar
+│   │   ├── catalogo/
+│   │   │   ├── components/
+│   │   │   │   ├── FiltroProdutos.jsx
+│   │   │   │   ├── ListaProdutos.jsx
+│   │   │   │   ├── ProdutoCard.jsx
+│   │   │   │   ├── ProdutoCard.module.css
+│   │   │   │   ├── ProdutoCardSkeleton.jsx
+│   │   │   │   └── ProdutoForm.jsx
+│   │   │   ├── hooks/
+│   │   │   │   ├── useCategorias.js
+│   │   │   │   ├── useProduto.js
+│   │   │   │   └── useProdutos.js
+│   │   │   ├── pages/
+│   │   │   │   ├── CatalogoPage.jsx
+│   │   │   │   └── ProdutoFormPage.jsx
+│   │   │   ├── services/
+│   │   │   │   ├── categoriasService.js
+│   │   │   │   └── produtosService.js
+│   │   │   ├── utils/
+│   │   │   │   └── produtoFormulario.js
+│   │   │   └── index.js
+│   │   └── categorias/
+│   │       ├── components/
+│   │       │   ├── CategoriaForm.jsx
+│   │       │   └── ListaCategorias.jsx
+│   │       ├── hooks/
+│   │       │   ├── useCategoria.js
+│   │       │   └── useCategorias.js
+│   │       ├── pages/
+│   │       │   ├── CategoriasPage.jsx
+│   │       │   └── CategoriaFormPage.jsx
+│   │       ├── services/
+│   │       │   └── categoriasService.js
+│   │       ├── utils/
+│   │       │   └── categoriaFormulario.js
+│   │       └── index.js
+│   ├── shared/
 │   │   ├── api/
-│   │   │   └── http.js         # Única função que chama fetch
+│   │   │   └── http.js
 │   │   ├── components/
-│   │   │   ├── index.js        # Barril
-│   │   │   ├── Aviso.jsx       # Mensagens info/sucesso/erro
-│   │   │   ├── Cabecalho.jsx   # Barra de navegação
-│   │   │   └── Campo.jsx       # Rótulo + controle + mensagem de erro
+│   │   │   ├── Aviso.jsx
+│   │   │   ├── Cabecalho.jsx
+│   │   │   └── Campo.jsx
 │   │   └── utils/
-│   │       └── formatarMoeda.js # Formata valor em R$
-│   ├── App.jsx                 # Torre de controle (troca de telas)
-│   ├── main.jsx                # Ponto de entrada do React
-│   └── index.css               # CSS global (cores, botões, grade)
-├── index.html                  # HTML raiz
-├── vite.config.js              # Configuração do Vite (proxy, alias)
-├── jsconfig.json               # Faz o editor entender o alias @
-├── package.json                # Scripts e dependências
-└── README.md                   # Este documento
+│   │       └── formatarMoeda.js
+│   ├── App.jsx
+│   ├── main.jsx
+│   └── index.css
+├── index.html
+├── vite.config.js
+├── jsconfig.json
+├── package.json
+└── README.md
 ```
-
-### O que significa cada pasta
-
-- **`features/catalogo/`**: contém tudo que é específico do catálogo de produtos (componentes, hooks, páginas, serviços, utilitários). Se você for mexer em algo relacionado a produtos, é aqui.
-- **`shared/`**: contém tudo que pode ser reusado por qualquer feature (cliente HTTP, componentes genéricos como Aviso e Campo, utilitários como formatarMoeda).
-- **`components/` dentro de `features/catalogo/`**: peças de UI específicas do catálogo (cartão, lista, formulário, filtro).
-- **`hooks/`**: funções que encapsulam estado e efeitos (buscar dados, lidar com carregamento e erro).
-- **`pages/`**: telas completas que combinam hooks e componentes.
-- **`services/`**: funções que dão nome a cada endpoint da API (listarProdutos, criarProduto, etc.). As telas nunca montam URLs; elas chamam esses serviços.
-- **`utils/`**: funções auxiliares (converter formulário para DTO, validar campos).
-
-### O que é um "barril" (index.js)
-
-Cada pasta tem um `index.js` que exporta tudo que está dentro dela. Isso permite importar assim:
-
-```javascript
-import { ListaProdutos, ProdutoCard } from '../components'
-```
-
-em vez de:
-
-```javascript
-import ListaProdutos from '../components/ListaProdutos'
-import ProdutoCard from '../components/ProdutoCard'
-```
-
-### O que é o alias `@`
-
-No `vite.config.js` e no `jsconfig.json`, configuramos `@` para apontar para `src/`. Assim, em vez de escrever:
-
-```javascript
-import { request } from '../../../shared/api/http'
-```
-
-escrevemos:
-
-```javascript
-import { request } from '@/shared/api/http'
-```
-
-Fica mais limpo e não quebra se você mover o arquivo de pasta.
-
-## Pré-requisitos
-
-Antes de rodar, você precisa ter instalado:
-
-- **Node.js** (versão 22 ou 24, que já traz o npm). Verifique com `node -v` e `npm -v`.
-- **JDK 17 ou superior** (apenas para rodar a API). Verifique com `java -version`.
-- **Navegador moderno** (Chrome, Edge ou Firefox) com DevTools (F12).
-
-### Windows/PowerShell
-
-Se ao rodar `npm run dev` aparecer o erro "execução de scripts está desabilitada", abra o PowerShell como administrador e execute:
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned
-```
-
-Depois digite `S` (de Sim) e dê Enter.
 
 ## Como rodar o projeto
 
-O projeto tem duas partes que precisam rodar ao mesmo tempo: a API (back-end) e o front-end.
+### 1. Subir a API (terminal A)
 
-### Passo 1: Rodar a API
-
-A API é fornecida pelo professor (arquivo `vasscommerce-api.jar`) e **não está neste repositório**. Salve o `.jar` em uma pasta sua e execute, a partir dessa pasta:
+A API é fornecida pelo professor (arquivo `vasscommerce-api.jar`) e **não está neste repositório**. Salve o `.jar` em uma pasta sua e execute:
 
 ```bash
 java -jar vasscommerce-api.jar
 ```
 
-Aguarde aparecer a mensagem `Started VassCommerceApiApplication`. A API fica disponível em `http://localhost:8080`.
+Aguarde `Started VassCommerceApiApplication`. A API fica em `http://localhost:8080`. Deixe este terminal aberto.
 
-**Importante**: deixe este terminal aberto. A API guarda os dados em memória, então cada vez que você reinicia, tudo volta aos dados de exemplo (5 categorias e 10 produtos).
-
-### Passo 2: Instalar e rodar o front-end
-
-Abra **outro terminal** (não feche o da API), entre na pasta do projeto e execute:
+### 2. Rodar o front-end (terminal B)
 
 ```bash
+cd vasscommerce-web
 npm install
 npm run dev
 ```
 
-O front-end fica disponível em `http://localhost:5173`. O hot reload está ativo: ao salvar qualquer arquivo, o navegador atualiza sozinho.
+O front-end fica em `http://localhost:5173`.
 
-### Passo 3: Testar
-
-Abra `http://localhost:5173` no navegador. Você deve ver a vitrine com os produtos de exemplo.
-
-Para testar a comunicação com a API, acesse `http://localhost:5173/api/categorias`: deve aparecer o JSON das categorias.
-
-## Configuração
-
-### Proxy (vite.config.js)
-
-O front roda na porta 5173 e a API na porta 8080. Para o navegador, são origens diferentes, o que causaria erro de CORS. A solução é pedir ao Vite que repasse tudo que começa com `/api` para a API:
-
-```javascript
-const proxyDaApi = { '/api': 'http://localhost:8080' }
-
-export default defineConfig({
-  plugins: [react()],
-  resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
-  server:  { proxy: proxyDaApi },
-  preview: { proxy: proxyDaApi },
-})
-```
-
-Assim, quando o front chama `/api/produtos`, o Vite repassa para `http://localhost:8080/api/produtos` sem que o navegador perceba.
-
-### Alias @ (jsconfig.json)
-
-```json
-{
-  "compilerOptions": {
-    "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] },
-    "jsx": "react-jsx"
-  },
-  "include": ["src"]
-}
-```
-
-Isso faz o VS Code (ou outro editor) entender o alias `@` e autocompletar os caminhos.
-
-### Não há variáveis de ambiente
-
-O `BASE_URL = '/api'` está fixo no arquivo `shared/api/http.js`. O que resolve a comunicação em desenvolvimento é o proxy do Vite, não um arquivo `.env`.
-
-## Build de produção
-
-Para gerar a versão final do projeto (arquivos estáticos prontos para deploy):
+### 3. Build de produção
 
 ```bash
-npm run lint     # análise estática (Oxlint)
-npm run build    # gera a pasta dist/
-npm run preview  # serve dist/ em http://localhost:4173
+npm run lint
+npm run build       # gera a pasta dist/
+npm run preview     # serve em http://localhost:4173
 ```
-
-O `preview` também usa o proxy, então o app funciona igual na porta 4173 desde que a API esteja rodando.
 
 ## Contrato da API
 
-### Endpoints de produto
+### Produtos
 
-| Método | URI | O que faz | Sucesso | Erros |
-|---|---|---|---|---|
-| GET | `/api/produtos` | lista todos | 200 | - |
-| GET | `/api/produtos?categoriaId=2` | só da categoria 2 | 200 | - |
-| GET | `/api/produtos?nome=mon` | nome contém "mon" | 200 | - |
-| GET | `/api/produtos/{id}` | busca um | 200 | 404 |
-| POST | `/api/produtos` | cria | 201 | 400, 422 |
-| PUT | `/api/produtos/{id}` | substitui o inteiro | 200 | 400, 404, 422 |
-| DELETE | `/api/produtos/{id}` | exclui | 204 | 404 |
+| Método | URI | Sucesso | Erros |
+|---|---|---|---|
+| GET | `/api/produtos` | 200 | — |
+| GET | `/api/produtos?categoriaId=2` | 200 | — |
+| GET | `/api/produtos?nome=mon` | 200 | — |
+| GET | `/api/produtos/{id}` | 200 | 404 |
+| POST | `/api/produtos` | 201 | 400, 422 |
+| PUT | `/api/produtos/{id}` | 200 | 400, 404, 422 |
+| DELETE | `/api/produtos/{id}` | 204 | 404 |
 
-### DTO de entrada de produto (POST/PUT)
+### Categorias
+
+| Método | URI | Sucesso | Erros |
+|---|---|---|---|
+| GET | `/api/categorias` | 200 | — |
+| GET | `/api/categorias/{id}` | 200 | 404 |
+| POST | `/api/categorias` | 201 | 400, 409 |
+| PUT | `/api/categorias/{id}` | 200 | 400, 404, 409 |
+| DELETE | `/api/categorias/{id}` | 204 | 404, 409 |
+
+### DTO de entrada (POST/PUT de produto)
 
 ```json
 {
@@ -247,7 +162,7 @@ O `preview` também usa o proxy, então o app funciona igual na porta 4173 desde
 }
 ```
 
-Regras de validação:
+Regras:
 
 - `nome`: obrigatório, 2 a 100 caracteres
 - `descricao`: opcional, até 500 caracteres
@@ -256,9 +171,9 @@ Regras de validação:
 - `estoque`: obrigatório, inteiro maior ou igual a zero
 - `categoriaId`: obrigatório, categoria existente
 
-**Atenção**: `preco`, `estoque` e `categoriaId` são números, não strings.
+Campos numéricos são números, não strings.
 
-### DTO de saída de produto (resposta)
+### DTO de saída (resposta de produto)
 
 ```json
 {
@@ -274,48 +189,30 @@ Regras de validação:
 }
 ```
 
-Os campos `emPromocao` e `disponivel` já vêm calculados pela API. A resposta traz `categoria.id` aninhado; o envio usa `categoriaId`. Por isso existem as funções `paraDto()` e `paraFormulario()` no arquivo `produtoFormulario.js` para fazer a conversão.
+Os campos `emPromocao` e `disponivel` vêm calculados pela API. A resposta traz `categoria.id` aninhado; o envio usa `categoriaId`. As funções `paraDto()` e `paraFormulario()` fazem a conversão.
 
 ## Tratamento de erros
 
-| Status | Quando | Onde aparece no front |
+| Status | Quando | Onde aparece |
 |---|---|---|
 | 400 | Campo inválido (com `fields`) | Mensagem sob cada campo |
 | 404 | Recurso não existe | Aviso geral |
-| 409 | Conflito (ex.: excluir categoria com produtos) | Aviso geral |
-| 422 | Regra de negócio violada (ex.: promoção maior que preço) | Aviso no topo |
-| 502/500 | API fora do ar | "A API não respondeu..." |
+| 409 | Conflito (ex.: categoria com produtos) | Aviso geral |
+| 422 | Regra de negócio violada | Aviso no topo |
+| 500 / 502 | API fora do ar | "A API não respondeu..." |
 
-Corpo padrão de erro:
+O `ApiError` (em `http.js`) carrega `status` e `campos`. O formulário faz `setErros(ex.campos)` (por campo) e `setErroGeral(ex.message)` (topo).
 
-```json
-{
-  "status": 400,
-  "error": "Há campos inválidos.",
-  "fields": { "preco": "O preço deve ser maior que zero." },
-  "path": "/api/produtos",
-  "timestamp": "2026-11-12T16:00:00Z"
-}
-```
+## Observações
 
-O arquivo `shared/api/http.js` captura `status` e `fields` em uma classe `ApiError`. O formulário distribui: `setErros(ex.campos)` (por campo) e `setErroGeral(ex.message)` (topo).
-
-## Erros comuns
-
-| Sintoma | Causa | Correção |
-|---|---|---|
-| `Unable to access jarfile` | Terminal fora da pasta do `.jar` | Use `cd` até a pasta do `.jar` |
-| Porta 8080/5173 ocupada | Outra instância rodando | Feche o terminal antigo; o Vite sobe na 5174 |
-| `/api` devolve HTML ou 404 | Proxy não aplicado | Confira `vite.config.js` e reinicie `npm run dev` |
-| `Failed to resolve import "@/..."` | Alias não configurado | Confira `vite.config.js` + `jsconfig.json` |
-| `Failed to resolve import "./X"` | Arquivo não existe | Crie o arquivo antes de exportar no barril |
-| Tela em branco | Import de algo inexistente | Abra o Console (F12) |
-| Produtos cadastrados sumiram | API foi reiniciada | Os dados ficam em memória e voltam ao exemplo a cada início |
+- **Dados em memória (H2)**: a API usa `jdbc:h2:mem:vasscommerce`. Reiniciar a API volta ao seed (5 categorias, 10 produtos).
+- **Sem autenticação**: a API não exige token.
+- **`location.state` some no F5**: avisos passados via `navigate(..., { state })` são perdidos ao recarregar. Comportamento padrão do React Router.
 
 ## Aviso sobre o projeto
 
-Este repositório contém o front-end (React + Vite) desenvolvido como entrega da atividade guiada da disciplina Laboratório de Programação FullStack, Universidade de Vassouras, sob orientação do Prof. Me. Tássio Auad.
+Este repositório contém o front-end (React + Vite) desenvolvido como entrega da disciplina Laboratório de Programação FullStack, Universidade de Vassouras.
 
-A API Spring Boot (`vasscommerce-api.jar`) que este front-end consome **não está incluída neste repositório**. Ela foi fornecida pelo professor e deve ser obtida separadamente (via AVA ou distribuição em aula). O front-end foi construído para consumir essa API conforme o contrato documentado na seção "Contrato da API".
+A API Spring Boot (`vasscommerce-api.jar`) não está incluída neste repositório. Foi fornecida pelo professor e deve ser obtida separadamente. O front-end foi construído para consumir essa API conforme o contrato documentado acima.
 
-O código do front-end foi desenvolvido como parte dos requisitos de avaliação da disciplina. O uso deste código fora do contexto acadêmico deve respeitar os direitos do autor da API e as normas da instituição.
+O uso deste código fora do contexto acadêmico deve respeitar os direitos do autor da API e as normas da instituição.
