@@ -1,6 +1,4 @@
-/* ============================================================
-   1. VARIÁVEIS E BASE
-   ============================================================ */
+/*1. VARIÁVEIS E BASE */
 :root {
   --cor-marca: #6d1d20;
   --cor-marca-escura: #4f1517;
@@ -33,9 +31,7 @@ h1, h2, h3 {
   padding: 1.5rem 1rem 3rem;
 }
 
-/* ============================================================
-   2. CABEÇALHO E NAVEGAÇÃO
-   ============================================================ */
+/* 2. CABEÇALHO E NAVEGAÇÃO*/
 .cabecalho {
   background: var(--cor-marca);
   color: #fff;
@@ -90,9 +86,7 @@ h1, h2, h3 {
   font-weight: 600;
 }
 
-/* ============================================================
-   3. BOTÕES E CAMPOS
-   ============================================================ */
+/* 3. BOTÕES E CAMPOS*/
 button {
   font: inherit;
   padding: 0.5rem 1rem;
@@ -150,9 +144,7 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--cor-erro);
 }
 
-/* ============================================================
-   4. CATÁLOGO (VITRINE)
-   ============================================================ */
+/* 4. CATÁLOGO (VITRINE)*/
 .topo {
   display: flex;
   justify-content: space-between;
@@ -181,17 +173,13 @@ input:focus, select:focus, textarea:focus {
   gap: 1rem;
 }
 
-/* Grade específica para categorias: mais larga para caber
-   título + descrição + botões lado a lado sem truncar. */
 .grade-categorias {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 1rem;
 }
 
-/* ============================================================
-   5. FORMULÁRIO
-   ============================================================ */
+/* 5. FORMULÁRIO*/
 .formulario {
   max-width: 640px;
   padding: 1.5rem;
@@ -223,9 +211,7 @@ input:focus, select:focus, textarea:focus {
   margin-top: 1rem;
 }
 
-/* ============================================================
-   6. AVISOS
-   ============================================================ */
+/* 6. AVISOS*/
 .aviso {
   padding: 0.75rem 1rem;
   border-radius: 6px;
@@ -246,9 +232,7 @@ input:focus, select:focus, textarea:focus {
   background: #eef1f5;
 }
 
-/* ============================================================
-   7. SKELETON (CARREGAMENTO)
-   ============================================================ */
+/* 7. SKELETON (CARREGAMENTO) */
 .skeleton {
   background: #e0e0e0;
   border-color: transparent;
@@ -268,9 +252,7 @@ input:focus, select:focus, textarea:focus {
   100% { opacity: 0.6; }
 }
 
-/* ============================================================
-   8. CATEGORIAS (CARDS HORIZONTAIS)
-   ============================================================ */
+/* 8. CATEGORIAS (CARDS HORIZONTAIS)*/
 .card-categoria {
   display: flex;
   justify-content: space-between;
@@ -282,8 +264,6 @@ input:focus, select:focus, textarea:focus {
   border-radius: 8px;
 }
 
-/* Bloco de texto (título + descrição) ocupa o espaço restante
-   e pode encolher sem empurrar os botões. */
 .card-categoria .info {
   flex: 1;
   min-width: 0;
@@ -300,7 +280,6 @@ input:focus, select:focus, textarea:focus {
   font-size: 0.9rem;
 }
 
-/* Botões nunca encolhem nem quebram o texto. */
 .card-categoria .acoes {
   display: flex;
   gap: 0.5rem;
@@ -312,9 +291,7 @@ input:focus, select:focus, textarea:focus {
   font-size: 0.9rem;
 }
 
-/* ============================================================
-   9. RESPONSIVIDADE
-   ============================================================ */
+/* 9. RESPONSIVIDADE*/
 @media (max-width: 600px) {
   .linha {
     grid-template-columns: 1fr;
