@@ -1,47 +1,66 @@
 // src/shared/api/http.js
-const BASE_URL = '/api'
+import axios from 'axios';
 
-// Erro com o que a API contou: status HTTP e mensagens por campo.
+const BASE_URL = '/api';
+
+// Erro padronizado para o projeto
 export class ApiError extends Error {
   constructor(mensagem, status, campos = {}) {
-    super(mensagem)
-    this.name = 'ApiError'
-    this.status = status
-    this.campos = campos
+    super(mensagem);
+    this.name = 'ApiError';
+    this.status = status;
+    this.campos = campos;
   }
 }
 
-// Algumas respostas não têm corpo JSON: devolve null em vez de quebrar.
-async function safeJson(res) {
-  try { return await res.json() } catch { return null }
-}
+// Configuração global
+const api = axios.create({
+  baseURL: BASE_URL,
+  headers: {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json'
+  }
+});
 
-// Única função do projeto que chama fetch.
 export async function request(caminho, { method = 'GET', body, signal } = {}) {
-  const headers = { Accept: 'application/json' }
-  if (body !== undefined) { headers['Content-Type'] = 'application/json' }
-
-  let res
   try {
-    res = await fetch(`${BASE_URL}${caminho}`, {
-      method, headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+    const res = await api.request({
+      url: caminho,
+      method,
+      data: body, // Axios já faz JSON.stringify(body)
       signal,
-    })
+      validateStatus: () => true // Impede o Axios de lançar erro em 4xx/5xx
+    });
+
+    // DELETE bem-sucedido (204) não tem corpo
+    if (res.status === 204) return null;
+
+    // Se a API respondeu com erro (400, 422, etc)
+    if (res.status >= 400) {
+      const dados = res.data;
+      const mensagem = dados?.error || `Erro HTTP ${res.status}`;
+      throw new ApiError(mensagem, res.status, dados?.fields ?? {});
+    }
+
+    // Sucesso (200, 201)
+    return res.data;
+
   } catch (e) {
-    if (e.name === 'AbortError') throw e // cancelamento proposital
-    throw new ApiError('Sem conexão com a API.', 0)
+    // 1. Cancelamento proposital (AbortController)
+    if (e.name === 'CanceledError' || e.code === 'ERR_CANCELED') throw e;
+    
+    // 2. Erro que já tratamos acima (ApiError)
+    if (e instanceof ApiError) throw e;
+
+    // 3. Erro de rede (API fora do ar) OU erro HTTP que o Axios lançou antes do validateStatus
+    if (e.response) {
+      // O Axios lançou o erro porque o validateStatus não funcionou como esperado
+      const dados = e.response.data;
+      const mensagem = dados?.error || `Erro HTTP ${e.response.status}`;
+      throw new ApiError(mensagem, e.response.status, dados?.fields ?? {});
+    } else {
+      // Erro de rede real (sem resposta da API)
+      throw new ApiError('Sem conexão com a API. Ela está rodando na porta 8080?', 0);
+    }
   }
-
-  if (res.status === 204) return null // DELETE bem-sucedido: sem corpo
-
-  const dados = await safeJson(res)
-  if (!res.ok) {
-    const mensagem = dados?.error || (res.status >= 500
-      ? 'A API não respondeu. Ela está rodando na porta 8080?'
-      : `Erro HTTP ${res.status}`)
-    throw new ApiError(mensagem, res.status, dados?.fields ?? {})
-  }
-
-  return dados
 }

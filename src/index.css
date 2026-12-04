@@ -1,4 +1,6 @@
-/*---------- Variáveis (cores do projeto) ----------*/
+/* ============================================================
+   1. VARIÁVEIS E BASE
+   ============================================================ */
 :root {
   --cor-marca: #6d1d20;
   --cor-marca-escura: #4f1517;
@@ -31,7 +33,9 @@ h1, h2, h3 {
   padding: 1.5rem 1rem 3rem;
 }
 
-/*---------- Cabeçalho ----------*/
+/* ============================================================
+   2. CABEÇALHO E NAVEGAÇÃO
+   ============================================================ */
 .cabecalho {
   background: var(--cor-marca);
   color: #fff;
@@ -39,7 +43,7 @@ h1, h2, h3 {
 
 .cabecalho .container {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 1rem;
   padding-block: 1rem;
 }
@@ -51,13 +55,44 @@ h1, h2, h3 {
   color: #fff;
   font-size: 1.5rem;
   font-weight: 700;
+  cursor: pointer;
 }
 
-.cabecalho span {
-  opacity: 0.8;
+.cabecalho .marca:hover {
+  opacity: 0.9;
 }
 
-/*---------- Botões e campos ----------*/
+.cabecalho nav {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.cabecalho nav button {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.cabecalho nav button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.cabecalho nav button.ativo {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.25);
+  font-weight: 600;
+}
+
+/* ============================================================
+   3. BOTÕES E CAMPOS
+   ============================================================ */
 button {
   font: inherit;
   padding: 0.5rem 1rem;
@@ -66,6 +101,7 @@ button {
   background: var(--cor-marca);
   color: #fff;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 button:hover {
@@ -82,10 +118,18 @@ button.secundario {
   color: var(--cor-marca);
 }
 
+button.secundario:hover {
+  background: var(--cor-fundo);
+}
+
 button.perigo {
   background: #fff;
   color: var(--cor-erro);
   border-color: var(--cor-erro);
+}
+
+button.perigo:hover {
+  background: #fdecea;
 }
 
 input, select, textarea {
@@ -97,11 +141,18 @@ input, select, textarea {
   background: #fff;
 }
 
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--cor-marca);
+  outline-offset: 1px;
+}
+
 [aria-invalid='true'] {
   border-color: var(--cor-erro);
 }
 
-/*---------- Catálogo ----------*/
+/* ============================================================
+   4. CATÁLOGO (VITRINE)
+   ============================================================ */
 .topo {
   display: flex;
   justify-content: space-between;
@@ -130,28 +181,17 @@ input, select, textarea {
   gap: 1rem;
 }
 
-/*---------- Avisos ----------*/
-.aviso {
-  padding: 0.75rem 1rem;
-  border-radius: 6px;
-  margin-bottom: 1rem;
+/* Grade específica para categorias: mais larga para caber
+   título + descrição + botões lado a lado sem truncar. */
+.grade-categorias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
 }
 
-.aviso.erro {
-  background: #fdecea;
-  color: var(--cor-erro);
-}
-
-.aviso.sucesso {
-  background: #e6f4ea;
-  color: var(--cor-sucesso);
-}
-
-.aviso.info {
-  background: #eef1f5;
-}
-
-/*---------- Formulário ----------*/
+/* ============================================================
+   5. FORMULÁRIO
+   ============================================================ */
 .formulario {
   max-width: 640px;
   padding: 1.5rem;
@@ -180,4 +220,117 @@ input, select, textarea {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* ============================================================
+   6. AVISOS
+   ============================================================ */
+.aviso {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+.aviso.erro {
+  background: #fdecea;
+  color: var(--cor-erro);
+}
+
+.aviso.sucesso {
+  background: #e6f4ea;
+  color: var(--cor-sucesso);
+}
+
+.aviso.info {
+  background: #eef1f5;
+}
+
+/* ============================================================
+   7. SKELETON (CARREGAMENTO)
+   ============================================================ */
+.skeleton {
+  background: #e0e0e0;
+  border-color: transparent;
+  pointer-events: none;
+}
+
+.skeleton-text {
+  background: #c0c0c0;
+  border-radius: 4px;
+  color: transparent !important;
+  animation: pulse 1.5s infinite ease-in-out;
+}
+
+@keyframes pulse {
+  0%   { opacity: 0.6; }
+  50%  { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* ============================================================
+   8. CATEGORIAS (CARDS HORIZONTAIS)
+   ============================================================ */
+.card-categoria {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+}
+
+/* Bloco de texto (título + descrição) ocupa o espaço restante
+   e pode encolher sem empurrar os botões. */
+.card-categoria .info {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-categoria .info h3 {
+  margin: 0 0 0.25rem;
+  overflow-wrap: break-word;
+}
+
+.card-categoria .info p {
+  margin: 0;
+  color: var(--cor-suave);
+  font-size: 0.9rem;
+}
+
+/* Botões nunca encolhem nem quebram o texto. */
+.card-categoria .acoes {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.card-categoria .acoes button {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+/* ============================================================
+   9. RESPONSIVIDADE
+   ============================================================ */
+@media (max-width: 600px) {
+  .linha {
+    grid-template-columns: 1fr;
+  }
+
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .card-categoria {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card-categoria .acoes {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }

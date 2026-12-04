@@ -1,48 +1,22 @@
 // src/App.jsx
-import { useState } from 'react'
+import { Routes, Route } from 'react-router-dom'
 import { CatalogoPage, ProdutoFormPage } from '@/features/catalogo'
+import { CategoriasPage, CategoriaFormPage } from '@/features/categorias'
 import { Cabecalho } from '@/shared/components'
 
 export default function App() {
-  const [tela, setTela] = useState('catalogo') // 'catalogo' | 'formulario'
-  const [produtoId, setProdutoId] = useState(null) // null = produto novo
-  const [aviso, setAviso] = useState(null) // { tipo, texto }
-
-  function abrirFormulario(id = null) {
-    setProdutoId(id)
-    setAviso(null)
-    setTela('formulario')
-  }
-
-  function voltarAoCatalogo(novoAviso = null) {
-    setAviso(novoAviso)
-    setTela('catalogo')
-  }
-
-  function aoSalvar(produto) {
-    voltarAoCatalogo({ tipo: 'sucesso', texto: `"${produto.nome}" foi salvo.` })
-  }
-
   return (
     <>
-      <Cabecalho onInicio={() => voltarAoCatalogo()} />
+      <Cabecalho />
       <main className="container">
-        {tela === 'catalogo' && (
-          <CatalogoPage
-            aviso={aviso}
-            onAviso={setAviso}
-            onNovo={() => abrirFormulario()}
-            onEditar={abrirFormulario}
-          />
-        )}
-
-        {tela === 'formulario' && (
-          <ProdutoFormPage
-            produtoId={produtoId}
-            onSalvo={aoSalvar}
-            onCancelar={() => voltarAoCatalogo()}
-          />
-        )}
+        <Routes>
+          <Route path="/" element={<CatalogoPage />} />
+          <Route path="/produtos/novo" element={<ProdutoFormPage />} />
+          <Route path="/produtos/:id/editar" element={<ProdutoFormPage />} />
+          <Route path="/categorias" element={<CategoriasPage />} />
+          <Route path="/categorias/novo" element={<CategoriaFormPage />} />
+          <Route path="/categorias/:id/editar" element={<CategoriaFormPage />} />
+        </Routes>
       </main>
     </>
   )

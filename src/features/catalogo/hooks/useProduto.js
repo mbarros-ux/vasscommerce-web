@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react'
 import { buscarProduto } from '../services/produtosService'
 
-// Carrega um produto pelo id. Com id null (produto novo), não busca nada.
 export function useProduto(id) {
   const [produto, setProduto] = useState(null)
   const [carregando, setCarregando] = useState(id != null)
@@ -15,7 +14,9 @@ export function useProduto(id) {
     buscarProduto(id, controller.signal)
       .then(dados => setProduto(dados))
       .catch(e => {
-        if (e.name !== 'AbortError') setErro(e.message)
+        // Axios usa CanceledError, fetch usava AbortError
+        if (e.name === 'AbortError' || e.name === 'CanceledError' || e.code === 'ERR_CANCELED') return
+        setErro(e.message)
       })
       .finally(() => {
         if (!controller.signal.aborted) setCarregando(false)

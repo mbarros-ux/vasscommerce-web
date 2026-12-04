@@ -13,7 +13,8 @@ export function useCategorias() {
     listarCategorias(controller.signal)
       .then(dados => setCategorias(dados))
       .catch(e => {
-        if (e.name !== 'AbortError') setErro(e.message)
+        if (e.name === 'AbortError' || e.name === 'CanceledError' || e.code === 'ERR_CANCELED') return
+        setErro(e.message)
       })
       .finally(() => {
         if (!controller.signal.aborted) setCarregando(false)

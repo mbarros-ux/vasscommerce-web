@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react'
 import { listarProdutos } from '../services/produtosService'
 
-export function useProdutos(categoriaId) {
+export function useProdutos(filtros) {
   const [resultado, setResultado] = useState({
-    filtro: null,
+    filtrosAtuais: null,
     produtos: [],
     erro: null,
   })
@@ -12,19 +12,21 @@ export function useProdutos(categoriaId) {
   useEffect(() => {
     const controller = new AbortController()
 
-    listarProdutos(categoriaId, controller.signal)
+    listarProdutos(filtros, controller.signal)
       .then(dados => {
-        setResultado({ filtro: categoriaId, produtos: dados, erro: null })
+        setResultado({ filtrosAtuais: filtros, produtos: dados, erro: null })
       })
       .catch(e => {
-        if (e.name === 'AbortError') return
-        setResultado({ filtro: categoriaId, produtos: [], erro: e.message })
+        if (e.name === 'AbortError' || e.name === 'CanceledError' || e.code === 'ERR_CANCELED') return
+        setResultado({ filtrosAtuais: filtros, produtos: [], erro: e.message })
       })
 
     return () => controller.abort()
-  }, [categoriaId])
+  }, [filtros.categoriaId, filtros.nome])
 
-  const carregando = resultado.filtro !== categoriaId
+  const carregando =
+    resultado.filtrosAtuais?.categoriaId !== filtros.categoriaId ||
+    resultado.filtrosAtuais?.nome !== filtros.nome
 
   function removerDaLista(id) {
     setResultado(anterior => ({

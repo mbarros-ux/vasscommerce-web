@@ -1,10 +1,14 @@
 // src/features/catalogo/services/produtosService.js
 import { request } from '@/shared/api/http'
 
-// GET /produtos ou /produtos?categoriaId=2
-export function listarProdutos(categoriaId, signal) {
-  const filtro = categoriaId ? `?categoriaId=${categoriaId}` : ''
-  return request(`/produtos${filtro}`, { signal })
+// GET /produtos, /produtos?categoriaId=2, /produtos?nome=teclado, ou os dois juntos
+export function listarProdutos(filtros, signal) {
+  const params = new URLSearchParams()
+  if (filtros.categoriaId) params.append('categoriaId', filtros.categoriaId)
+  if (filtros.nome) params.append('nome', filtros.nome)
+
+  const query = params.toString() ? `?${params.toString()}` : ''
+  return request(`/produtos${query}`, { signal })
 }
 
 export function buscarProduto(id, signal) {
